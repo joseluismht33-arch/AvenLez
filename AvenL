@@ -1,0 +1,240 @@
+-- Aven Hub Ultimate X v1.0
+-- Hub seguro, épico e modular
+
+local player = game.Players.LocalPlayer
+local tweenService = game:GetService("TweenService")
+local debris = game:GetService("Debris")
+local players = game:GetService("Players")
+
+-- ===== GUI PRINCIPAL =====
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AvenHubUltimateX"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Frame principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0,500,0,550)
+MainFrame.Position = UDim2.new(0,50,0,50)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0,500,0,60)
+Title.BackgroundTransparency = 1
+Title.Text = "Aven Hub Ultimate X"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 28
+Title.Parent = MainFrame
+
+-- Frame para abas
+local TabFrame = Instance.new("Frame")
+TabFrame.Size = UDim2.new(0,500,0,60)
+TabFrame.Position = UDim2.new(0,0,0,60)
+TabFrame.BackgroundTransparency = 1
+TabFrame.Parent = MainFrame
+
+-- Frame de conteúdo
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Size = UDim2.new(0,500,0,490-120)
+ContentFrame.Position = UDim2.new(0,0,0,120)
+ContentFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+ContentFrame.Parent = MainFrame
+
+-- ===== SISTEMA DE ABAS =====
+local tabs = {}
+local function createTab(name)
+    local frame = Instance.new("Frame")
+    frame.Name = name
+    frame.Size = UDim2.new(1,0,1,0)
+    frame.BackgroundTransparency = 1
+    frame.Visible = false
+    frame.Parent = ContentFrame
+    tabs[name] = frame
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0,120,0,40)
+    button.Position = UDim2.new(0,#TabFrame:GetChildren()*125,0,10)
+    button.Text = name
+    button.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    button.TextColor3 = Color3.fromRGB(255,255,255)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 18
+    button.Parent = TabFrame
+
+    -- Hover animation
+    button.MouseEnter:Connect(function()
+        tweenService:Create(button,TweenInfo.new(0.2),{BackgroundColor3 = Color3.fromRGB(80,80,80)}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        tweenService:Create(button,TweenInfo.new(0.2),{BackgroundColor3 = Color3.fromRGB(50,50,50)}):Play()
+    end)
+
+    button.MouseButton1Click:Connect(function()
+        for _, f in pairs(ContentFrame:GetChildren()) do
+            f.Visible = false
+        end
+        frame.Visible = true
+    end)
+
+    return frame
+end
+
+local function createButton(parent,name,callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0,460,0,40)
+    button.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    button.TextColor3 = Color3.fromRGB(255,255,255)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 18
+    button.Text = name
+    button.Parent = parent
+
+    -- Hover effect
+    button.MouseEnter:Connect(function()
+        tweenService:Create(button,TweenInfo.new(0.2),{BackgroundColor3 = Color3.fromRGB(80,80,80)}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        tweenService:Create(button,TweenInfo.new(0.2),{BackgroundColor3 = Color3.fromRGB(50,50,50)}):Play()
+    end)
+
+    button.MouseButton1Click:Connect(callback)
+end
+
+-- ===== CRIAÇÃO DE ABAS =====
+local MovementTab = createTab("Movimento")
+local AvatarTab = createTab("Avatar")
+local FunTab = createTab("Diversão")
+local ExtraTab = createTab("Extras")
+local MiniGamesTab = createTab("Mini-Jogos")
+
+-- ====================
+-- MOVIMENTO
+-- ====================
+createButton(MovementTab,"Ir para Spawn", function()
+    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        player.Character.HumanoidRootPart.CFrame = CFrame.new(0,10,0)
+    end
+end)
+
+createButton(MovementTab,"Pular Alto", function()
+    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.JumpPower = 200
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        wait(1)
+        humanoid.JumpPower = 50
+    end
+end)
+
+createButton(MovementTab,"Andar Rápido", function()
+    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = 100
+        wait(5)
+        humanoid.WalkSpeed = 16
+    end
+end)
+
+-- ====================
+-- AVATAR
+-- ====================
+createButton(AvatarTab,"Mudar Cor do Avatar", function()
+    for _, part in pairs(player.Character:GetChildren()) do
+        if part:IsA("BasePart") then
+            part.BrickColor = BrickColor.Random()
+        end
+    end
+end)
+
+createButton(AvatarTab,"Girar Avatar", function()
+    local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        for i = 1,36 do
+            hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(10), 0)
+            wait(0.05)
+        end
+    end
+end)
+
+-- ====================
+-- DIVERSÃO
+-- ====================
+createButton(FunTab,"Glow nos Jogadores", function()
+    for _, p in pairs(players:GetPlayers()) do
+        if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            local glow = Instance.new("SelectionBox")
+            glow.Adornee = p.Character
+            glow.Color3 = Color3.fromRGB(0,255,0)
+            glow.Parent = p.Character
+            debris:AddItem(glow,10)
+        end
+    end
+end)
+
+createButton(FunTab,"Resetar Personagem", function()
+    player:LoadCharacter()
+end)
+
+createButton(FunTab,"Teleport para Jogador", function()
+    local targetName = "JogadorAlvo"
+    local target = players:FindFirstChild(targetName)
+    if target and target.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        player.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame + Vector3.new(0,3,0)
+    end
+end)
+
+-- ====================
+-- EXTRAS
+-- ====================
+createButton(ExtraTab,"Mostrar/Ocultar Menu", function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+createButton(ExtraTab,"Mensagem de Boas-Vindas", function()
+    local msg = Instance.new("TextLabel")
+    msg.Size = UDim2.new(0,460,0,40)
+    msg.Position = UDim2.new(0,0,0,#ExtraTab:GetChildren()*45)
+    msg.BackgroundTransparency = 1
+    msg.TextColor3 = Color3.fromRGB(255,255,0)
+    msg.Font = Enum.Font.GothamBold
+    msg.TextSize = 20
+    msg.Text = "Bem-vindo ao Aven Hub Ultimate X!"
+    msg.Parent = ExtraTab
+end)
+
+-- ====================
+-- MINI-JOGOS
+-- ====================
+createButton(MiniGamesTab,"Jogo do Click", function()
+    local msg = Instance.new("TextLabel")
+    msg.Size = UDim2.new(0,460,0,50)
+    msg.Position = UDim2.new(0,0,0,0)
+    msg.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    msg.TextColor3 = Color3.fromRGB(255,255,255)
+    msg.Font = Enum.Font.GothamBold
+    msg.TextSize = 20
+    msg.Text = "Clique 5 vezes rápido!"
+    msg.Parent = MiniGamesTab
+
+    local clicks = 0
+    local clickBtn = Instance.new("TextButton")
+    clickBtn.Size = UDim2.new(0,460,0,40)
+    clickBtn.Position = UDim2.new(0,0,0,60)
+    clickBtn.Text = "Clique Aqui!"
+    clickBtn.Parent = MiniGamesTab
+
+    clickBtn.MouseButton1Click:Connect(function()
+        clicks = clicks + 1
+        if clicks >= 5 then
+            msg.Text = "Você venceu o mini-jogo!"
+        else
+            msg.Text = "Clicks: "..clicks.."/5"
+        end
+    end)
+end)
+
+-- Inicializa primeira aba visível
+MovementTab.Visible = true
